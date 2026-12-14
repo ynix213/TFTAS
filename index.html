@@ -368,21 +368,26 @@ header{flex-wrap:wrap;gap:10px}
   </div>
   <div class="row" style="margin-top:12px"><button id="sv">덱 저장</button><button id="cn2" class="ghost">닫기</button></div>
  </div>
+ <div class="card" id="sc"><h2>추천 편집 대상</h2>
+  <div class="sub" style="margin-top:0">아래 유물 추천·추천 아이템·추천 상징을 어느 덱에 적용할지 고르세요. "모든 덱 공통"은 기본값이고, 특정 덱을 고르면 그 덱에서만 다르게 보여 줄 수 있어요. (예: 세라핀이 K/DA 덱에서만 K/DA 상징)</div>
+  <select id="scs" style="margin-top:8px"></select>
+  <div class="sub" id="scn"></div>
+ </div>
  <div class="card" id="am"><h2>챔피언 유물 추천</h2>
   <input id="an" list="dl" placeholder="챔피언 이름 입력" autocomplete="off">
   <div class="sub">유물을 좋은 순서대로 눌러 추가하세요 (최대 5개, 눌러서 빼기)</div>
-  <div id="ac" class="chips"></div>
+  <div id="ac" class="chips"></div><div id="ah" class="sub"></div>
   <div id="apk" class="ipk"></div>
-  <div class="row"><button id="asv">유물 추천 저장</button><button id="aclr" class="ghost">이 챔피언 비우기</button></div>
+  <div class="row"><button id="asv">유물 추천 저장</button><button id="aclr" class="ghost">이 챔피언 비우기</button><button id="anone" class="ghost" hidden>이 덱에서는 없음</button></div>
   <div id="alist" style="margin-top:8px"></div>
  </div>
  <div class="card" id="rm"><h2>챔피언 추천 아이템</h2>
   <input id="rn" list="dl" placeholder="챔피언 이름 입력" autocomplete="off">
   <div class="sub">갈만한 아이템을 좋은 순서대로 눌러 추가하세요 (완성 아이템·유물·상징, 최대 8개, 눌러서 빼기)</div>
-  <div id="rc" class="chips"></div>
+  <div id="rc" class="chips"></div><div id="rh" class="sub"></div>
   <div id="rtab" class="row"><button type="button" data-c="n">완성 아이템</button><button type="button" data-c="a" class="ghost">유물</button><button type="button" data-c="e" class="ghost">상징</button></div>
   <div id="rpk" class="ipk"></div>
-  <div class="row"><button id="rsv">추천 아이템 저장</button><button id="rclr" class="ghost">이 챔피언 비우기</button></div>
+  <div class="row"><button id="rsv">추천 아이템 저장</button><button id="rclr" class="ghost">이 챔피언 비우기</button><button id="rnone" class="ghost" hidden>이 덱에서는 없음</button></div>
   <div id="rlist" style="margin-top:8px"></div>
  </div>
  <div class="card" id="tm"><h2>시너지 설정</h2>
@@ -399,9 +404,9 @@ header{flex-wrap:wrap;gap:10px}
  <div class="card" id="em"><h2>챔피언 추천 상징</h2>
   <input id="en" list="dl" placeholder="챔피언 이름 입력" autocomplete="off">
   <div class="sub">추천 상징을 눌러 추가하세요 (최대 5개, 눌러서 빼기)</div>
-  <div id="ec" class="chips"></div>
+  <div id="ec" class="chips"></div><div id="eh" class="sub"></div>
   <div id="epk" class="ipk"></div>
-  <div class="row"><button id="esv">추천 상징 저장</button><button id="eclr" class="ghost">이 챔피언 비우기</button></div>
+  <div class="row"><button id="esv">추천 상징 저장</button><button id="eclr" class="ghost">이 챔피언 비우기</button><button id="enone" class="ghost" hidden>이 덱에서는 없음</button></div>
   <div id="elist" style="margin-top:8px"></div>
  </div>
  <div class="card"><h2>백업</h2>
@@ -431,7 +436,8 @@ const sp=s=>s.split(/[,，\n]/).map(x=>x.trim()).filter(Boolean);
 const cellsN=c=>{const o={};if(c&&typeof c==='object')for(const k in c){const v=c[k];if(v&&v.u)o[k]={u:String(v.u),s:[1,2,3].includes(+v.s)?+v.s:1,i:String(v.i||''),a:String(v.a||'')}}return o};
 const stN=s=>({lv:String(s&&s.lv||''),cap:String(s&&s.cap||''),cells:cellsN(s&&s.cells)});
 const rowCells=a=>{const o={};arr(a).slice(0,R*C).forEach((u,i)=>o[Math.floor(i/C)+','+i%C]={u,s:1,i:''});return o};
-const norm=d=>({id:d.id||Date.now()+Math.random(),name:String(d.name||'이름 없음'),tier:['S','A','B','C'].includes(d.tier)?d.tier:'B',core:arr(d.core),rc:arr(d.rc),tags:arr(d.tags),ro:String(d.ro||''),t1:String(d.t1||''),t2:String(d.t2||''),t3:String(d.t3||''),ap:arr(d.ap),ag:arr(d.ag).filter(t=>/^[sgp]\d+$/.test(t)),syn:String(d.syn||''),
+const cleanO=o=>{const r={arts:{},recs:{},embs:{}};if(o&&typeof o==='object')for(const k of['arts','recs','embs']){const re=k==='embs'?/^e\d+$/:/^[nae]\d+$/;if(o[k]&&typeof o[k]==='object')for(const u in o[k])r[k][u]=Array.isArray(o[k][u])?o[k][u].filter(t=>re.test(t)):[]}return r};
+const norm=d=>({o:cleanO(d.o),id:d.id||Date.now()+Math.random(),name:String(d.name||'이름 없음'),tier:['S','A','B','C'].includes(d.tier)?d.tier:'B',core:arr(d.core),rc:arr(d.rc),tags:arr(d.tags),ro:String(d.ro||''),t1:String(d.t1||''),t2:String(d.t2||''),t3:String(d.t3||''),ap:arr(d.ap),ag:arr(d.ag).filter(t=>/^[sgp]\d+$/.test(t)),syn:String(d.syn||''),
  stages:Array.isArray(d.stages)?d.stages.map(stN):[4,5,6,7].filter(l=>d.b&&arr(d.b[l]).length).map(l=>({lv:String(l),cap:'',cells:rowCells(d.b[l])})),
  final:d.final&&!Array.isArray(d.final)?stN(d.final):{lv:'',cap:'',cells:rowCells(d.final)},items:String(d.items||''),aug:String(d.aug||''),note:String(d.note||'')});
 const sn='예시 덱이에요. 보드와 아이템을 직접 채우거나 지우세요.';
@@ -539,9 +545,9 @@ function deckView(r,o){const d=r.d;
   ${d.note?`<div class="rec-foot">메모: ${esc(d.note)}</div>`:''}
   <div class="section-head" style="margin-top:18px"><h2>해금 챔피언</h2></div>
   ${locked.length?`<div class="unlocklist">${locked.map(u=>`<div class="unlockrow">${recFace(u)}<div><b>${esc(u)}</b><p>${UNL[u].map(esc).join(' / ')}</p></div></div>`).join('')}<div class="rec-foot">19시즌 기준이며 패치로 바뀔 수 있어요.</div></div>`:'<div class="rec-empty">해금이 필요한 챔피언이 없어요.</div>'}</section>`;
- const ar=us.filter(u=>ARTS[u]&&ARTS[u].length).map((u,i)=>recRow(u,ARTS[u],'artifact',''));
- const rr=us.filter(u=>RECS[u]&&RECS[u].length).map((u,i)=>recRow(u,RECS[u],'',''));
- const er=us.filter(u=>EMBS[u]&&EMBS[u].length).map((u,i)=>recRow(u,EMBS[u],'emblem',''));
+ const ar=us.filter(u=>lstFor(d,'arts',u).length).map(u=>recRow(u,lstFor(d,'arts',u),'artifact',''));
+ const rr=us.filter(u=>lstFor(d,'recs',u).length).map(u=>recRow(u,lstFor(d,'recs',u),'',''));
+ const er=us.filter(u=>lstFor(d,'embs',u).length).map(u=>recRow(u,lstFor(d,'embs',u),'emblem',''));
  const apRows=(d.ap||[]).map((x,i)=>`<div class="augment-tier"><span class="tier ${['silver','gold','prism'][i]||''}">${i+1}</span><div class="augment-info"><b>${esc(x==='돈'?'경제 / 리롤 증강체':x+' 증강체')}</b></div><span class="priority-tag">${['우선','추천','상황별'][i]||''}</span></div>`);
  const agI=(d.ag||[]).map(augSrc).filter(Boolean);
  const aug=`<section class="rec-panel augwide"><div class="rec-title"><h3>증강체 추천</h3></div>${(d.ap&&d.ap.length)||agI.length?`<div class="augbox"><div class="augpills">${(d.ap||[]).map((x,i)=>`<span class="ap ap${i+1}">${i+1}순위 ${esc(x)}</span>`).join('<span class="aar">↓</span>')}</div><div class="augicons">${agI.map(a=>`<span class="augic" title="${esc(a.n)}"><img src="${a.d}" alt=""></span>`).join('')}</div></div>`:'<div class="rec-empty">등록된 증강체 추천이 없어요.</div>'}${d.aug?`<div class="rec-foot">${esc(d.aug)}</div>`:''}</section>`;
@@ -554,8 +560,8 @@ function renderRec(){const o=new Set(owned),rs=decks.map(d=>{const p=score(d),u=
  if(!rs.some(r=>r.d.id==selDeck))selDeck=rs[0].d.id;
  $('dtabs').innerHTML=rs.map((r,i)=>`<button type="button" class="${r.d.id==selDeck?'active':''}" data-dk="${r.d.id}">${i+1}. ${esc(r.d.name)} <span class="tier t${r.d.tier}">${r.d.tier}</span></button>`).join('');
  $('rdeck').innerHTML=deckView(rs.find(r=>r.d.id==selDeck),o)}
-function renderDecks(){$('dks').innerHTML=decks.map(d=>`<div class="dk"><span><span class="tier t${d.tier}">${d.tier}</span> ${esc(d.name)}</span><span class="row"><button class="ghost" data-e="${d.id}">수정</button><button class="ghost" data-d="${d.id}">${armed==d.id?'정말 삭제':'삭제'}</button></span></div>`).join('')||'<p class="mu">덱이 없어요. 덱 추가를 눌러 시작하세요.</p>'}
-const all=()=>{renderOwned();renderRec();renderDecks();renderAm();renderRm();renderMine();renderTm();renderEm();renderList()};
+function renderDecks(){$('dks').innerHTML=[...decks].sort((a,b)=>'SABC'.indexOf(a.tier)-'SABC'.indexOf(b.tier)).map(d=>`<div class="dk"><span><span class="tier t${d.tier}">${d.tier}</span> ${esc(d.name)}</span><span class="row"><button class="ghost" data-e="${d.id}">수정</button><button class="ghost" data-d="${d.id}">${armed==d.id?'정말 삭제':'삭제'}</button></span></div>`).join('')||'<p class="mu">덱이 없어요. 덱 추가를 눌러 시작하세요.</p>'}
+const all=()=>{renderOwned();renderRec();renderDecks();renderAm();renderRm();renderMine();renderTm();renderEm();renderScope();renderList()};
 function addOwned(v){sp(v).forEach(u=>{if(!owned.includes(u))owned.push(u)});$('ui').value='';all()}
 $('add').onclick=()=>addOwned($('ui').value);
 $('ui').onkeydown=e=>{if(e.key==='Enter'||e.key===',')(e.preventDefault(),addOwned($('ui').value))};
@@ -600,22 +606,40 @@ $('itab').onclick=e=>{const b=e.target.closest('[data-c]');if(b){ic=b.dataset.c;
 $('ipk').onclick=e=>{const b=e.target.closest('[data-it]');if(b){const a=curToks();if(a.filter(isT).length>=(tg==='i'?3:6))return;a.push(b.dataset.it);setItems(a)}};
 $('cit').onclick=e=>{const b=e.target.closest('[data-x]');if(b){const a=curToks();a.splice(+b.dataset.x,1);setItems(a)}};
 $('ci').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const t=$('ci').value.trim().replace(/,/g,' ');if(t){const a=curToks();a.push(t);setItems(a)}}};
+let scopeId='';
+const scopeDeck=()=>scopeId?decks.find(d=>String(d.id)===scopeId)||null:null;
+const KMAP={arts:()=>ARTS,recs:()=>RECS,embs:()=>EMBS};
+const ovGet=(d,k,u)=>d.o&&d.o[k]&&Object.prototype.hasOwnProperty.call(d.o[k],u)?d.o[k][u]:null;
+const lstFor=(d,k,u)=>{const v=ovGet(d,k,u);return v!==null?v:(KMAP[k]()[u]||[])};
+const edGet=(k,u)=>{const d=scopeDeck();return d?lstFor(d,k,u):(KMAP[k]()[u]||[])};
+const edSet=(k,u,a)=>{const d=scopeDeck();if(!d){if(a.length)KMAP[k]()[u]=a;else delete KMAP[k]()[u];return}d.o=d.o||{arts:{},recs:{},embs:{}};d.o[k]=d.o[k]||{};d.o[k][u]=a};
+const edDel=(k,u)=>{const d=scopeDeck();if(!d){delete KMAP[k]()[u];return}if(d.o&&d.o[k])delete d.o[k][u]};
+const edKeys=k=>{const d=scopeDeck();return d?Object.keys((d.o&&d.o[k])||{}):Object.keys(KMAP[k]()).filter(u=>KMAP[k]()[u].length)};
+function scopeUi(k,u,hint,clr,none){const d=scopeDeck();$(clr).textContent=d?'공통값으로 되돌리기':'이 챔피언 비우기';$(none).hidden=!d;
+ $(hint).textContent=d&&u?(ovGet(d,k,u)!==null?'이 덱 전용으로 설정돼 있어요.':'지금은 공통값을 보여 주는 중이에요. 아이콘을 누르면 이 덱 전용으로 바뀌어요.'):''}
+const tierOrd=(a,b)=>'SABC'.indexOf(a.tier)-'SABC'.indexOf(b.tier);
+function renderScope(){const o=[...decks].sort(tierOrd);
+ $('scs').innerHTML='<option value="">모든 덱 공통 (기본)</option>'+o.map(d=>`<option value="${esc(String(d.id))}">${esc(d.tier)} · ${esc(d.name)} 전용</option>`).join('');
+ if(scopeId&&!scopeDeck())scopeId='';$('scs').value=scopeId;
+ const d=scopeDeck();$('scn').textContent=d?`"${d.name}" 덱에서만 다르게 보여 줄 챔피언을 설정해요. 설정하지 않은 챔피언은 공통값을 따라가요.`:'모든 덱에 공통으로 적용되는 기본값을 설정해요.'}
+$('scs').onchange=()=>{scopeId=$('scs').value;renderScope();renderAm();renderRm();renderEm()};
 let an='';
-function renderAm(){const a=ARTS[an]||[];
+function renderAm(){const a=edGet('arts',an);scopeUi('arts',an,'ah','aclr','anone');
  $('ac').innerHTML=an?(a.map((t,i)=>`<button type="button" class="chip on" data-ax="${i}"><img class="ti" src="${itemSrc(t)}" alt=""> ×</button>`).join('<span class="gt">&gt;</span>')||'<span class="mu">아직 없어요. 아래 유물을 눌러 추가하세요.</span>'):'<span class="mu">챔피언 이름을 먼저 입력하세요.</span>';
- $('alist').innerHTML=Object.keys(ARTS).filter(k=>ARTS[k].length).map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-ak="${esc(k)}">${esc(k)}</button>${artIcons(ARTS[k])}</div>`).join('');
+ $('alist').innerHTML=edKeys('arts').map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-ak="${esc(k)}">${esc(k)}</button>${edGet('arts',k).length?artIcons(edGet('arts',k)):'<span class="mu">이 덱에서는 없음</span>'}</div>`).join('');
  $('apk').innerHTML=(ITM[acat]||[]).map((d,i)=>HIDE[acat+(i+1)]?'':`<button type="button" class="ib${a.includes(acat+(i+1))?' sel':''}" data-it="${acat+(i+1)}"><img src="${d}" alt=""></button>`).join('');document.querySelectorAll('#atab button').forEach(b=>{b.className=b.dataset.c===acat?'':'ghost'})}
 $('an').oninput=()=>{an=$('an').value.trim();renderAm()};
-$('apk').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;if(!an){$('an').focus();return}const a=ARTS[an]||[];if(a.length>=5||a.includes(b.dataset.it))return;ARTS[an]=[...a,b.dataset.it];renderAm()};
-$('ac').onclick=e=>{const b=e.target.closest('[data-ax]');if(!b||!an)return;const a=[...(ARTS[an]||[])];a.splice(+b.dataset.ax,1);if(a.length)ARTS[an]=a;else delete ARTS[an];renderAm()};
-$('aclr').onclick=()=>{if(an){delete ARTS[an];renderAm()}};
+$('apk').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;if(!an){$('an').focus();return}const a=edGet('arts',an);if(a.length>=5||a.includes(b.dataset.it))return;edSet('arts',an,[...a,b.dataset.it]);renderAm()};
+$('ac').onclick=e=>{const b=e.target.closest('[data-ax]');if(!b||!an)return;const a=[...edGet('arts',an)];a.splice(+b.dataset.ax,1);edSet('arts',an,a);renderAm()};
+$('aclr').onclick=()=>{if(an){edDel('arts',an);renderAm()}};
+$('anone').onclick=()=>{if(an){edSet('arts',an,[]);renderAm()}};
 $('alist').onclick=e=>{const b=e.target.closest('[data-ak]');if(b){an=b.dataset.ak;$('an').value=an;renderAm()}};
 $('asv').onclick=()=>commit();
 const HIDE={};for(let i=1;i<=8;i++)HIDE['n'+i]=1;['n35','n36','n37'].forEach(k=>HIDE[k]=1);
 let acat='a',mcat='n',mine=[];
 const deckUse=d=>{const m={},add=(t,u)=>{if(isT(t))(m[t]=m[t]||new Set()).add(u)};
  [...d.stages,d.final].forEach(st=>Object.values(st.cells).forEach(c=>[...toks(c.i),...toks(c.a)].forEach(t=>add(t,c.u))));
- showU(d).forEach(u=>[...(ARTS[u]||[]),...(RECS[u]||[]),...(EMBS[u]||[])].forEach(t=>add(t,u)));return m};
+ showU(d).forEach(u=>[...lstFor(d,'arts',u),...lstFor(d,'recs',u),...lstFor(d,'embs',u)].forEach(t=>add(t,u)));return m};
 function renderMine(){
  $('mic').innerHTML=mine.map((t,i)=>`<span class="chip"><img class="ti" src="${itemSrc(t)}" alt=""> <button type="button" data-m="${i}" aria-label="빼기">×</button></span>`).join('')||'<span class="sub">선택한 아이템이 여기에 표시됩니다.</span>';
  document.querySelectorAll('#mtab button').forEach(b=>{b.className=b.dataset.c===mcat?'on':''});
@@ -626,16 +650,17 @@ $('mtab').onclick=e=>{const b=e.target.closest('[data-c]');if(b){mcat=b.dataset.
 $('mpk').onclick=e=>{const b=e.target.closest('[data-mt]');if(!b)return;const t=b.dataset.mt;mine=mine.includes(t)?mine.filter(x=>x!==t):[...mine,t];renderMine()};
 $('mic').onclick=e=>{const b=e.target.closest('[data-m]');if(b){mine.splice(+b.dataset.m,1);renderMine()}};
 let rn='',rcat='n';
-function renderRm(){const a=RECS[rn]||[];
+function renderRm(){const a=edGet('recs',rn);scopeUi('recs',rn,'rh','rclr','rnone');
  $('rc').innerHTML=rn?(a.map((t,i)=>`<button type="button" class="chip on" data-rx="${i}"><img class="ti" src="${itemSrc(t)}" alt=""> ×</button>`).join('')||'<span class="mu">아직 없어요. 아래 아이콘을 눌러 추가하세요.</span>'):'<span class="mu">챔피언 이름을 먼저 입력하세요.</span>';
- $('rlist').innerHTML=Object.keys(RECS).filter(k=>RECS[k].length).map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-rk="${esc(k)}">${esc(k)}</button>${plainIcons(RECS[k])}</div>`).join('');
+ $('rlist').innerHTML=edKeys('recs').map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-rk="${esc(k)}">${esc(k)}</button>${edGet('recs',k).length?plainIcons(edGet('recs',k)):'<span class="mu">이 덱에서는 없음</span>'}</div>`).join('');
  $('rpk').innerHTML=(ITM[rcat]||[]).map((d,i)=>HIDE[rcat+(i+1)]?'':`<button type="button" class="ib${a.includes(rcat+(i+1))?' sel':''}" data-it="${rcat+(i+1)}"><img src="${d}" alt=""></button>`).join('');
  document.querySelectorAll('#rtab button').forEach(b=>{b.className=b.dataset.c===rcat?'':'ghost'})}
 $('rn').oninput=()=>{rn=$('rn').value.trim();renderRm()};
 $('rtab').onclick=e=>{const b=e.target.closest('[data-c]');if(b){rcat=b.dataset.c;renderRm()}};
-$('rpk').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;if(!rn){$('rn').focus();return}const a=RECS[rn]||[];if(a.length>=8||a.includes(b.dataset.it))return;RECS[rn]=[...a,b.dataset.it];renderRm()};
-$('rc').onclick=e=>{const b=e.target.closest('[data-rx]');if(!b||!rn)return;const a=[...(RECS[rn]||[])];a.splice(+b.dataset.rx,1);if(a.length)RECS[rn]=a;else delete RECS[rn];renderRm()};
-$('rclr').onclick=()=>{if(rn){delete RECS[rn];renderRm()}};
+$('rpk').onclick=e=>{const b=e.target.closest('[data-it]');if(!b)return;if(!rn){$('rn').focus();return}const a=edGet('recs',rn);if(a.length>=8||a.includes(b.dataset.it))return;edSet('recs',rn,[...a,b.dataset.it]);renderRm()};
+$('rc').onclick=e=>{const b=e.target.closest('[data-rx]');if(!b||!rn)return;const a=[...edGet('recs',rn)];a.splice(+b.dataset.rx,1);edSet('recs',rn,a);renderRm()};
+$('rclr').onclick=()=>{if(rn){edDel('recs',rn);renderRm()}};
+$('rnone').onclick=()=>{if(rn){edSet('recs',rn,[]);renderRm()}};
 $('rlist').onclick=e=>{const b=e.target.closest('[data-rk]');if(b){rn=b.dataset.rk;$('rn').value=rn;renderRm()}};
 $('rsv').onclick=()=>commit();
 let ti='';
@@ -666,14 +691,15 @@ $('agt').onclick=e=>{const b=e.target.closest('[data-c]');if(b){agt=b.dataset.c;
 $('agq').oninput=renderAg;
 $('agp').onclick=e=>{const b=e.target.closest('[data-ag]');if(!b||!ed)return;const t=b.dataset.ag,i=ed.ag.indexOf(t);if(i>=0)ed.ag.splice(i,1);else if(ed.ag.length<12)ed.ag.push(t);renderAg()};
 $('agc').onclick=e=>{const b=e.target.closest('[data-ax]');if(b&&ed){ed.ag.splice(+b.dataset.ax,1);renderAg()}};
-function renderEm(){const a=EMBS[en]||[];
+function renderEm(){const a=edGet('embs',en);scopeUi('embs',en,'eh','eclr','enone');
  $('ec').innerHTML=en?(a.map((t,i)=>`<button type="button" class="chip on" data-ex="${i}"><img class="ti" src="${itemSrc(t)}" alt=""> ×</button>`).join('')||'<span class="mu">아직 없어요. 아래 상징을 눌러 추가하세요.</span>'):'<span class="mu">챔피언 이름을 먼저 입력하세요.</span>';
- $('elist').innerHTML=Object.keys(EMBS).filter(k=>EMBS[k].length).map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-ek="${esc(k)}">${esc(k)}</button>${plainIcons(EMBS[k])}</div>`).join('');
+ $('elist').innerHTML=edKeys('embs').map(k=>`<div class="ar">${aPic(k)}<button type="button" class="ghost" data-ek="${esc(k)}">${esc(k)}</button>${edGet('embs',k).length?plainIcons(edGet('embs',k)):'<span class="mu">이 덱에서는 없음</span>'}</div>`).join('');
  $('epk').innerHTML=(ITM.e||[]).map((d,i)=>`<button type="button" class="ib${a.includes('e'+(i+1))?' sel':''}" data-et="e${i+1}"><img src="${d}" alt=""></button>`).join('')}
 $('en').oninput=()=>{en=$('en').value.trim();renderEm()};
-$('epk').onclick=e=>{const b=e.target.closest('[data-et]');if(!b)return;if(!en){$('en').focus();return}const a=EMBS[en]||[];if(a.length>=5||a.includes(b.dataset.et))return;EMBS[en]=[...a,b.dataset.et];renderEm()};
-$('ec').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b||!en)return;const a=[...(EMBS[en]||[])];a.splice(+b.dataset.ex,1);if(a.length)EMBS[en]=a;else delete EMBS[en];renderEm()};
-$('eclr').onclick=()=>{if(en){delete EMBS[en];renderEm()}};
+$('epk').onclick=e=>{const b=e.target.closest('[data-et]');if(!b)return;if(!en){$('en').focus();return}const a=edGet('embs',en);if(a.length>=5||a.includes(b.dataset.et))return;edSet('embs',en,[...a,b.dataset.et]);renderEm()};
+$('ec').onclick=e=>{const b=e.target.closest('[data-ex]');if(!b||!en)return;const a=[...edGet('embs',en)];a.splice(+b.dataset.ex,1);edSet('embs',en,a);renderEm()};
+$('eclr').onclick=()=>{if(en){edDel('embs',en);renderEm()}};
+$('enone').onclick=()=>{if(en){edSet('embs',en,[]);renderEm()}};
 $('elist').onclick=e=>{const b=e.target.closest('[data-ek]');if(b){en=b.dataset.ek;$('en').value=en;renderEm()}};
 $('esv').onclick=()=>commit();
 $('ui').oninput=renderOwned;

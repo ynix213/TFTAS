@@ -1,7 +1,9 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>롤체 덱 길잡이</title>
+<link rel="icon" href="favicon.ico?v=3" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<title>롤체 도우미</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap"></head><body>
 <script id="css" type="text/x-css">:root{--bg:#0d1719;--panel:#142528;--panel2:#1a3033;--line:#2b484b;--txt:#e7f1ef;--muted:#91aaa9;--purple:#a45aff;--gold:#f0c34d;--green:#4cd59c;--blue:#79aaff;--sf:#142528;--tx:#e7f1ef;--mu:#91aaa9;--bd:#2b484b;--ac:#9862e9;--acb:#2c2147;--gd:#f0c34d;--ok:#4cd59c;--hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -131,7 +133,7 @@ button.tile.img{padding:0;border:3px solid var(--c);border-radius:8px;min-height
 button.tile.img img{width:100%;height:100%;display:block;object-fit:cover}
 button.tile.img.on{outline:3px solid var(--ac);outline-offset:1px}
 .ed .hx:not(.f):hover{background:var(--ac)}
-/* ===== TACTICS LAB 디자인 ===== */
+/* ===== TFT AS 디자인 ===== */
 body{background:var(--bg);color:var(--txt);font:14px/1.45 Inter,"Noto Sans KR",system-ui,sans-serif}
 main{max-width:none;margin:0;padding:0}
 
@@ -311,7 +313,7 @@ header{flex-wrap:wrap;gap:10px}
 .admbox label{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
 </script>
 <script id="skel" type="text/x-skel"><div class="wrap">
-<header><div class="logo">⚔</div><div><strong>TACTICS LAB</strong><small>보유 기물 · 아이템 기반 조합 추천</small></div>
+<header><div class="logo">⚔</div><div><strong>TFT AS</strong><small>보유 기물 · 아이템 기반 조합 추천</small></div>
 <nav class="topnav"><a class="on" data-v="list">추천 덱</a><a data-v="inv">내 보유 목록</a><a data-v="mng" id="navm" hidden>덱 관리</a><a id="pcT">PC 화면으로 보기</a></nav></header>
 <div id="vlist"><div class="page-title"><div><h1>추천 덱</h1><p id="lsub"></p></div></div><div class="lfilter" id="lfilter"></div><div id="llist"><p class="sub">덱을 불러오는 중…</p></div></div>
 <div id="vmain" hidden>

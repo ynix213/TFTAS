@@ -356,7 +356,18 @@ input,select,textarea{background:#0c1017;border-color:#2b303a}
 .comp-card-units{justify-content:flex-end;padding-left:8px;column-gap:9px}
 .comp-card.open{grid-column:1/-1}.comp-card.open .tier-detail{width:100%}
 .comp-card-head .tier-letter{display:grid!important;place-items:center!important;justify-self:center;align-self:center;line-height:1!important;text-align:center!important;text-indent:0!important;transform:none!important;vertical-align:middle;font-family:inherit;font-variant-numeric:tabular-nums}
-.comp-card-units .list-champ{font-size:12px;gap:5px}.comp-card-units .rec-face{width:34px;height:34px;flex-basis:34px;border-radius:8px}</script>
+/* Keep the deck management tier colors consistent with the recommendation cards */
+.tier.tS{color:#ffd475!important;background:#382d19!important;border-color:#8c7036!important}.tier.tA{color:#6ce0bd!important;background:#15372f!important;border-color:#245948!important}.comp-card-units .list-champ{font-size:12px;gap:5px}.comp-card-units .rec-face{width:34px;height:34px;flex-basis:34px;border-radius:8px}
+header small{font-size:11px;letter-spacing:.6px}
+#vmain .champ .face{width:64%;height:64%}
+#vmain .champ .face{width:56%;height:56%}
+#vmain .champgrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}#vmain .champ{padding:2px}@media(max-width:1050px){#vmain .champgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}}@media(max-width:650px){#vmain .champgrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}}
+#vmain .champ .face{width:74%;height:74%}
+#vmain .champ .face{width:56%;height:56%}#vmain .champgrid{grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}@media(max-width:1050px){#vmain .champgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}}@media(max-width:650px){#vmain .champgrid{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}}
+#vmain .champ{padding:1px;gap:2px}#vmain .champ .face{width:64%;height:64%}
+#vmain .champgrid{grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}@media(max-width:1050px){#vmain .champgrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}}@media(max-width:650px){#vmain .champgrid{grid-template-columns:repeat(9,minmax(0,1fr));gap:2px}}
+#vmain .champgrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}#vmain .champ{aspect-ratio:1;padding:3px;gap:4px}#vmain .champ .face{width:54%;height:54%}#vmain .champ .name{font-size:11px}@media(max-width:650px){#vmain .champgrid{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}#vmain .champ .name{font-size:10px}}
+#vmain .itemgrid{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:7px;padding:2px}#vmain .item{aspect-ratio:1;min-width:0;border-radius:8px}#vmain .item img{width:88%;height:88%;object-fit:contain}</script>
 <script id="skel" type="text/x-skel"><div class="wrap">
 <header><div class="logo">⚔</div><div><strong>TFT AS</strong><small>보유 기물 · 아이템 기반 조합 추천</small></div>
 <nav class="topnav"><a class="on" data-v="list">추천 덱</a><a data-v="inv">내 보유 목록</a><a data-v="mng" id="navm" hidden>덱 관리</a><a id="pcT">PC 화면으로 보기</a></nav></header>
